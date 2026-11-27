@@ -1,9 +1,10 @@
-import { Component, OnInit, signal } from '@angular/core';
+import { AfterViewInit, Component, OnInit, ViewChild, signal } from '@angular/core';
 import { CurrencyPipe } from '@angular/common';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTableDataSource, MatTableModule } from '@angular/material/table';
+import { MatSort, MatSortModule } from '@angular/material/sort';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { PRODUCT_DEFAULT } from '@app/constants';
 import { Product } from '@app/product/product';
@@ -19,6 +20,7 @@ import { VendorService } from '@app/vendor/vendor.service';
     MatButtonModule,
     MatCardModule,
     MatIconModule,
+    MatSortModule,
     MatTableModule,
     MatTooltipModule,
     ProductDetails
@@ -26,9 +28,10 @@ import { VendorService } from '@app/vendor/vendor.service';
   templateUrl: './product-home.html',
   styleUrl: './product-home.scss'
 })
-export class ProductHome implements OnInit {
+export class ProductHome implements OnInit, AfterViewInit {
   readonly tableColumns = ['id', 'vendor', 'name', 'cost', 'msrp', 'qoh'];
   readonly productsTable = new MatTableDataSource<Product>();
+  @ViewChild(MatSort) sort!: MatSort;
   readonly products = signal<Product[]>([]);
   readonly vendors = signal<Vendor[]>([]);
   readonly productInDetail = signal<Product>(PRODUCT_DEFAULT);
@@ -41,6 +44,10 @@ export class ProductHome implements OnInit {
 
   ngOnInit(): void {
     this.refresh();
+  }
+
+  ngAfterViewInit(): void {
+    this.productsTable.sort = this.sort;
   }
 
   refresh(): void {

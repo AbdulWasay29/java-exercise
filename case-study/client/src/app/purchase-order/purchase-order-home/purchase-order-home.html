@@ -1,0 +1,113 @@
+<mat-card>
+  <mat-card-title align="center" style="margin: 1rem">Purchase Order Generator</mat-card-title>
+  <mat-card-content>
+    <div class="selection-row">
+      <mat-form-field appearance="outline">
+        <mat-label>Vendor</mat-label>
+        <mat-select
+          [(ngModel)]="selectedVendorId"
+          (ngModelChange)="onVendorChange($event)"
+          aria-label="Vendor"
+        >
+          @for (vendor of vendors(); track vendor.id) {
+            <mat-option [value]="vendor.id">{{ vendor.name }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Product</mat-label>
+        <mat-select [(ngModel)]="selectedProductId" aria-label="Product" [disabled]="productsLoading || !selectedVendorId">
+          @for (product of vendorProducts(); track product.id) {
+            <mat-option [value]="product.id">{{ product.id }} - {{ product.name }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="quantity-field">
+        <mat-label>Quantity</mat-label>
+        <input
+          matInput
+          type="number"
+          min="0"
+          step="1"
+          [(ngModel)]="quantity"
+          aria-label="Quantity"
+        />
+      </mat-form-field>
+
+      <button mat-raised-button color="primary" type="button" (click)="updateLineItem()">
+        Update Purchase Order
+      </button>
+    </div>
+
+    @if (productsLoading) {
+      <p>Loading products…</p>
+    }
+    @if (errorMessage) {
+      <p class="message error" role="alert">{{ errorMessage }}</p>
+    }
+    @if (successMessage) {
+      <section class="message success" role="status" aria-live="polite">
+        <h2>{{ successMessage }}</h2>
+        <p><strong>PO ID:</strong> {{ createdOrderId }}</p>
+        <p><strong>Creation date:</strong> {{ createdOrderDate }}</p>
+      </section>
+    }
+
+    <div class="table-container">
+      <table mat-table [dataSource]="purchaseOrderTable">
+        <ng-container matColumnDef="product">
+          <th mat-header-cell *matHeaderCellDef>Product</th>
+          <td mat-cell *matCellDef="let item">
+            {{ item.productId }} - {{ productFor(item.productId)?.name }}
+          </td>
+          <td mat-footer-cell *matFooterCellDef>
+            <div>Subtotal</div>
+            <div>Tax (13%)</div>
+            <div><strong>Total</strong></div>
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="quantity">
+          <th mat-header-cell *matHeaderCellDef>Quantity</th>
+          <td mat-cell *matCellDef="let item">{{ item.quantity }}</td>
+          <td mat-footer-cell *matFooterCellDef></td>
+        </ng-container>
+        <ng-container matColumnDef="cost">
+          <th mat-header-cell *matHeaderCellDef>Cost</th>
+          <td mat-cell *matCellDef="let item" class="currency">
+            {{ productFor(item.productId)?.cost | currency }}
+          </td>
+          <td mat-footer-cell *matFooterCellDef class="currency">
+            <div>{{ subtotal() | currency }}</div>
+            <div>{{ tax() | currency }}</div>
+            <div><strong>{{ total() | currency }}</strong></div>
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="lineTotal">
+          <th mat-header-cell *matHeaderCellDef>Line Total</th>
+          <td mat-cell *matCellDef="let item" class="currency">
+            {{ (productFor(item.productId)?.cost ?? 0) * item.quantity | currency }}
+          </td>
+          <td mat-footer-cell *matFooterCellDef></td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="tableColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: tableColumns"></tr>
+        <tr mat-footer-row *matFooterRowDef="tableColumns"></tr>
+      </table>
+    </div>
+
+    <div class="complete-row">
+      <button
+        mat-raised-button
+        color="primary"
+        type="button"
+        [disabled]="submitting || selectedVendorId === null || purchaseOrderTable.data.length === 0"
+        (click)="completePurchaseOrder()"
+      >
+        {{ submitting ? 'Creating…' : 'Complete Purchase Order' }}
+      </button>
+    </div>
+  </mat-card-content>
+</mat-card>

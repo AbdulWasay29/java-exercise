@@ -15,6 +15,10 @@ export class HttpApiService<T> {
     return this.http.get<T[]>(`${this.apiURL()}/${this.endPoint}`);
   }
 
+  getAllBy(resource: string, id: string | number): Observable<T[]> {
+    return this.http.get<T[]>(`${this.apiURL()}/${this.endPoint}/${resource}/${id}`);
+  }
+
   getById(id: string): Observable<T> {
     return this.http.get<T>(`${this.apiURL()}/${this.endPoint}/${id}`);
   }

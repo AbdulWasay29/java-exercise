@@ -68,3 +68,6 @@ describe('Report Generator', () => {
     cy.get('mat-select[formcontrolname="expenseId"]').should('not.exist');
   });
 });
+
+export {};
+

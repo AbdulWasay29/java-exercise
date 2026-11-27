@@ -18,3 +18,10 @@ export const EXPENSE_DEFAULT: Expense = {
   date: '',
   amount: 0
 };
+
+export const REPORT_DEFAULT = {
+  id: 0,
+  employeeId: 0,
+  items: [],
+  date: ''
+};

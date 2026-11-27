@@ -25,6 +25,11 @@ public class ProductController {
         return new ResponseEntity<>(productRepository.findAll(), HttpStatus.OK);
     }
 
+    @GetMapping("/api/products/vendor/{vendorId}")
+    public ResponseEntity<Iterable<Product>> findByVendorId(@PathVariable long vendorId) {
+        return new ResponseEntity<>(productRepository.findByVendorId(vendorId), HttpStatus.OK);
+    }
+
     @GetMapping("/api/products/{id}")
     public ResponseEntity<Product> findById(@PathVariable String id) {
         return productRepository.findById(id)

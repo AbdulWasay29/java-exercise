@@ -11,6 +11,9 @@
           @if (productForm.get('id')?.hasError('required')) {
             <mat-error>ID is required</mat-error>
           }
+          @if (productForm.get('id')?.hasError('duplicate')) {
+            <mat-error>This product ID is already in use</mat-error>
+          }
         </mat-form-field>
       </div>
       <div style="display: flex">

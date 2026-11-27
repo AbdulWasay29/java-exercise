@@ -55,3 +55,6 @@ describe('Expense table sorting', () => {
     });
   });
 });
+
+export {};
+

@@ -1,5 +1,12 @@
 import { Component, input, OnInit, output } from '@angular/core';
-import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import {
+  AbstractControl,
+  FormControl,
+  FormGroup,
+  ReactiveFormsModule,
+  ValidationErrors,
+  Validators
+} from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatExpansionModule } from '@angular/material/expansion';
 import { MatError, MatFormFieldModule, MatLabel } from '@angular/material/form-field';
@@ -29,13 +36,17 @@ import { Vendor } from '@app/vendor/vendor';
 export class ProductDetails implements OnInit {
   product = input<Product>(PRODUCT_DEFAULT);
   vendors = input<Vendor[]>([]);
+  existingProducts = input<Product[]>([]);
   isNew = input(false);
   saved = output<Product>();
   deleted = output<string>();
   closed = output<void>();
 
   productForm = new FormGroup({
-    id: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+    id: new FormControl('', {
+      nonNullable: true,
+      validators: [Validators.required, (control) => this.validateUniqueId(control)]
+    }),
     vendorId: new FormControl(0, { nonNullable: true, validators: [Validators.min(1)] }),
     name: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
     cost: new FormControl<number | null>(null, { validators: [Validators.required] }),
@@ -84,5 +95,10 @@ export class ProductDetails implements OnInit {
       qoh: value.qoh,
       qoo: value.qoo
     });
+  }
+
+  private validateUniqueId(control: AbstractControl): ValidationErrors | null {
+    const duplicate = this.isNew() && this.existingProducts().some((product) => product.id === control.value);
+    return duplicate ? { duplicate: true } : null;
   }
 }

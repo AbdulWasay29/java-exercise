@@ -10,6 +10,8 @@ import org.springframework.web.bind.annotation.CrossOrigin;
 @CrossOrigin(origins = {"http://localhost:4200", "http://localhost:5200"})
 @RepositoryRestResource(collectionResourceRel = "products", path = "products")
 public interface ProductRepository extends CrudRepository<Product, String> {
+    Iterable<Product> findByVendorId(long vendorId);
+
     @Modifying
     @Transactional
     @Query("DELETE FROM Product product WHERE product.id = ?1")

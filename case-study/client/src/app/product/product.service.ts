@@ -10,4 +10,8 @@ export class ProductService extends HttpApiService<Product> {
   constructor(http: HttpClient) {
     super(http, 'products');
   }
+
+  getByVendorId(vendorId: number) {
+    return this.getAllBy('vendor', vendorId);
+  }
 }
