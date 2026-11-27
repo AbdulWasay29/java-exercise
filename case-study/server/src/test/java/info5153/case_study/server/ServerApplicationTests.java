@@ -13,12 +13,16 @@ import org.springframework.boot.test.context.SpringBootTest;
 import info5153.case_study.server.po.PurchaseOrder;
 import info5153.case_study.server.po.PurchaseOrderDAO;
 import info5153.case_study.server.po.PurchaseOrderLineItem;
+import info5153.case_study.server.po.PurchaseOrderRepository;
 
 @SpringBootTest
 class ServerApplicationTests {
 
 	@Autowired
 	private PurchaseOrderDAO purchaseOrderDAO;
+
+	@Autowired
+	private PurchaseOrderRepository purchaseOrderRepository;
 
 	@Test
 	void contextLoads() {
@@ -45,5 +49,7 @@ class ServerApplicationTests {
 		assertTrue(created.getItems().stream().allMatch(item -> item.getPoId() == created.getID()));
 		assertTrue(created.getItems().stream().allMatch(item -> item.getID() > 0));
 		assertNotNull(created.getDate());
+		assertTrue(purchaseOrderRepository.findByVendorId(4).stream()
+				.anyMatch(order -> order.getID() == created.getID()));
 	}
 }
