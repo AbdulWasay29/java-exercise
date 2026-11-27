@@ -52,6 +52,9 @@
         <h2>{{ successMessage }}</h2>
         <p><strong>PO ID:</strong> {{ createdOrderId }}</p>
         <p><strong>Creation date:</strong> {{ createdOrderDate }}</p>
+        <button mat-raised-button color="primary" type="button" (click)="viewPDF()">
+          View PDF
+        </button>
       </section>
     }
 

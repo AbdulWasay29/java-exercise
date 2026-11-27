@@ -4,6 +4,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.io.ByteArrayInputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 
 import org.junit.jupiter.api.Test;
@@ -13,7 +15,10 @@ import org.springframework.boot.test.context.SpringBootTest;
 import info5153.case_study.server.po.PurchaseOrder;
 import info5153.case_study.server.po.PurchaseOrderDAO;
 import info5153.case_study.server.po.PurchaseOrderLineItem;
+import info5153.case_study.server.po.PurchaseOrderPDFGenerator;
 import info5153.case_study.server.po.PurchaseOrderRepository;
+import info5153.case_study.server.product.ProductRepository;
+import info5153.case_study.server.vendor.VendorRepository;
 
 @SpringBootTest
 class ServerApplicationTests {
@@ -24,12 +29,18 @@ class ServerApplicationTests {
 	@Autowired
 	private PurchaseOrderRepository purchaseOrderRepository;
 
+	@Autowired
+	private VendorRepository vendorRepository;
+
+	@Autowired
+	private ProductRepository productRepository;
+
 	@Test
 	void contextLoads() {
 	}
 
 	@Test
-	void createsPurchaseOrderWithLineItems() {
+	void createsPurchaseOrderWithLineItems() throws Exception {
 		PurchaseOrderLineItem firstItem = new PurchaseOrderLineItem();
 		firstItem.setProductId("P-01");
 		firstItem.setQuantity(10);
@@ -51,5 +62,9 @@ class ServerApplicationTests {
 		assertNotNull(created.getDate());
 		assertTrue(purchaseOrderRepository.findByVendorId(4).stream()
 				.anyMatch(order -> order.getID() == created.getID()));
+
+		ByteArrayInputStream pdf = PurchaseOrderPDFGenerator.generatePurchaseOrder(
+				created.getID(), purchaseOrderRepository, vendorRepository, productRepository);
+		assertEquals("%PDF-", new String(pdf.readNBytes(5), StandardCharsets.US_ASCII));
 	}
 }

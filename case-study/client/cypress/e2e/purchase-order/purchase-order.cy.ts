@@ -27,11 +27,14 @@ describe('Purchase Order', () => {
     cy.contains('button', 'Update Purchase Order').click();
     cy.get('table').should('contain.text', 'P-01');
     cy.intercept('POST', '**/api/purchase-orders').as('createPurchaseOrder');
+    cy.window().then((window) => cy.stub(window, 'open').as('openPdf'));
     cy.contains('button', 'Complete Purchase Order').click();
 
     cy.wait('@createPurchaseOrder').its('response.statusCode').should('eq', 200);
     cy.contains('Purchase order created successfully.').should('be.visible');
     cy.contains('PO ID:').should('be.visible');
+    cy.contains('button', 'View PDF').click();
+    cy.get('@openPdf').should('have.been.calledWithMatch', /\/api\/purchase-orders\/pdf\/\d+$/, '_blank');
   });
 
   it('views a purchase order belonging to Abdul Wasay', () => {
@@ -45,5 +48,12 @@ describe('Purchase Order', () => {
     cy.get('mat-option').contains(`[#${seededOrderId}]`).click();
     cy.contains(`PO # ${seededOrderId}`).should('be.visible');
     cy.get('table').should('contain.text', 'P-01').and('contain.text', '2');
+    cy.window().then((window) => cy.stub(window, 'open').as('openPdf'));
+    cy.contains('button', 'View PDF').click();
+    cy.get('@openPdf').should(
+      'have.been.calledWith',
+      `http://localhost:8080/api/purchase-orders/pdf/${seededOrderId}`,
+      '_blank'
+    );
   });
 });

@@ -190,6 +190,13 @@ export class PurchaseOrderHome implements OnInit {
     this.purchaseOrderTable.data = [];
   }
 
+  viewPDF(): void {
+    if (this.createdOrderId === null) {
+      return;
+    }
+    window.open(`${this.purchaseOrderService.apiURL()}/purchase-orders/pdf/${this.createdOrderId}`, '_blank');
+  }
+
   private currentDate(): string {
     const now = new Date();
     const pad = (value: number) => String(value).padStart(2, '0');

@@ -35,6 +35,9 @@
       <section class="order-summary">
         <h2>PO # {{ orderId(order) }}</h2>
         <p>{{ displayDate(order.date) }}</p>
+        <button mat-raised-button color="primary" type="button" (click)="viewPDF()">
+          View PDF
+        </button>
       </section>
 
       <div class="table-container">

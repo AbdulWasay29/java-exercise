@@ -1,6 +1,7 @@
 import { CurrencyPipe } from '@angular/common';
 import { Component, OnInit, signal } from '@angular/core';
 import { MatCardModule } from '@angular/material/card';
+import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatOptionModule } from '@angular/material/core';
 import { MatSelectChange, MatSelectModule } from '@angular/material/select';
@@ -19,6 +20,7 @@ const TAX_RATE = 0.13;
   selector: 'app-purchase-order-viewer',
   imports: [
     CurrencyPipe,
+    MatButtonModule,
     MatCardModule,
     MatFormFieldModule,
     MatOptionModule,
@@ -109,5 +111,12 @@ export class PurchaseOrderViewer implements OnInit {
 
   orderId(order: PurchaseOrder): number {
     return order.id ?? order.ID ?? 0;
+  }
+
+  viewPDF(): void {
+    const order = this.selectedOrder();
+    if (order) {
+      window.open(`${this.purchaseOrderService.apiURL()}/purchase-orders/pdf/${this.orderId(order)}`, '_blank');
+    }
   }
 }
