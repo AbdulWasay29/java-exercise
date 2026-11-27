@@ -33,6 +33,9 @@ describe('Report PDF', () => {
     cy.intercept('POST', '**/api/reports', { statusCode: 200, body: report }).as('createReport');
     cy.visit('/generator');
     cy.wait('@getEmployees');
+    cy.get('mat-toolbar img')
+      .should('have.attr', 'alt', 'Fanshawe College logo')
+      .and(($image) => expect(($image[0] as HTMLImageElement).naturalWidth).to.be.greaterThan(0));
     cy.window().then((window) => cy.stub(window, 'open').as('openPdf'));
 
     cy.get('mat-select[formcontrolname="employeeId"]').click();
@@ -52,6 +55,9 @@ describe('Report PDF', () => {
     cy.intercept('GET', '**/api/reports/6', { body: [report] }).as('getReports');
     cy.visit('/viewer');
     cy.wait('@getEmployees');
+    cy.get('mat-toolbar img')
+      .should('have.attr', 'alt', 'Fanshawe College logo')
+      .and(($image) => expect(($image[0] as HTMLImageElement).naturalWidth).to.be.greaterThan(0));
     cy.window().then((window) => cy.stub(window, 'open').as('openPdf'));
 
     cy.get('mat-select[formcontrolname="employee"]').click();

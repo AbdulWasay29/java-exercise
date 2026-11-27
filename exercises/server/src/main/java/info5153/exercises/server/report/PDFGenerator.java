@@ -4,6 +4,7 @@ import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.math.BigDecimal;
+import java.net.URL;
 import java.text.NumberFormat;
 import java.time.format.DateTimeFormatter;
 import java.util.Locale;
@@ -11,7 +12,9 @@ import java.util.Locale;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 
+import com.google.zxing.WriterException;
 import com.itextpdf.io.font.constants.StandardFonts;
+import com.itextpdf.io.image.ImageDataFactory;
 import com.itextpdf.kernel.colors.ColorConstants;
 import com.itextpdf.kernel.font.PdfFont;
 import com.itextpdf.kernel.font.PdfFontFactory;
@@ -20,7 +23,9 @@ import com.itextpdf.kernel.pdf.PdfWriter;
 import com.itextpdf.layout.Document;
 import com.itextpdf.layout.element.Cell;
 import com.itextpdf.layout.element.Paragraph;
+import com.itextpdf.layout.element.Image;
 import com.itextpdf.layout.element.Table;
+import com.itextpdf.layout.properties.HorizontalAlignment;
 import com.itextpdf.layout.properties.TextAlignment;
 import com.itextpdf.layout.properties.UnitValue;
 
@@ -28,6 +33,7 @@ import info5153.exercises.server.employee.Employee;
 import info5153.exercises.server.employee.EmployeeRepository;
 import info5153.exercises.server.expense.Expense;
 import info5153.exercises.server.expense.ExpenseRepository;
+import info5153.exercises.server.qr.QRCodeGenerator;
 
 public final class PDFGenerator {
 
@@ -40,7 +46,7 @@ public final class PDFGenerator {
             String id,
             EmployeeRepository employeeRepository,
             ExpenseRepository expenseRepository,
-            ReportRepository reportRepository) throws IOException {
+            ReportRepository reportRepository) throws IOException, WriterException {
         long reportId = Long.parseLong(id);
         Report report = reportRepository.findById(reportId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Report not found"));
@@ -54,15 +60,27 @@ public final class PDFGenerator {
         PdfFont font = PdfFontFactory.createFont(StandardFonts.HELVETICA);
         NumberFormat currency = NumberFormat.getCurrencyInstance(Locale.US);
 
+        URL logoUrl = PDFGenerator.class.getResource("/static/images/logo.png");
+        if (logoUrl == null) {
+            throw new IOException("Report logo not found at /static/images/logo.png");
+        }
+        Image logo = new Image(ImageDataFactory.create(logoUrl))
+                .setMaxHeight(64)
+                .setHorizontalAlignment(HorizontalAlignment.CENTER);
+        document.add(logo);
+
+        String reportDate = report.getDate() == null ? "" : DATE_FORMAT.format(report.getDate());
+        String summary = "Report ID #" + reportId + "\n";
         document.add(new Paragraph("Report ID #" + reportId)
                 .setFont(font)
                 .setFontSize(16)
                 .simulateBold()
                 .setTextAlignment(TextAlignment.CENTER));
 
-        document.add(new Paragraph(
-                "Employee: " + employee.getFirstName() + " " + employee.getLastName()
-                        + " (" + employee.getEmail() + ")")
+        String employeeInfo = "Employee: " + employee.getFirstName() + " " + employee.getLastName()
+                + " (" + employee.getEmail() + ")";
+        summary += employeeInfo + "\n";
+        document.add(new Paragraph(employeeInfo)
                 .setFont(font)
                 .setFontSize(12)
                 .setTextAlignment(TextAlignment.CENTER));
@@ -86,6 +104,7 @@ public final class PDFGenerator {
             addCell(table, expense.getDescription(), font, false, TextAlignment.LEFT);
             addCell(table, currency.format(expense.getAmount()), font, false, TextAlignment.RIGHT);
         }
+        summary += currency.format(total) + "\n" + reportDate;
 
         Cell totalLabel = new Cell(1, 3)
                 .add(new Paragraph("Total:").setFont(font).simulateBold())
@@ -98,11 +117,16 @@ public final class PDFGenerator {
         table.addCell(totalValue);
         document.add(table);
 
-        if (report.getDate() != null) {
-            document.add(new Paragraph(DATE_FORMAT.format(report.getDate()))
+        if (!reportDate.isEmpty()) {
+            document.add(new Paragraph(reportDate)
                     .setFont(font)
                     .setTextAlignment(TextAlignment.CENTER));
         }
+
+        Image qrCode = new Image(ImageDataFactory.create(QRCodeGenerator.generateQRCode(summary)))
+                .scaleAbsolute(128, 128)
+                .setHorizontalAlignment(HorizontalAlignment.CENTER);
+        document.add(qrCode);
 
         document.close();
         return new ByteArrayInputStream(output.toByteArray());

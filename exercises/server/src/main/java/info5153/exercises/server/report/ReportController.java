@@ -19,6 +19,8 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.google.zxing.WriterException;
+
 @CrossOrigin
 @RestController
 public class ReportController {
@@ -46,7 +48,7 @@ public class ReportController {
     }
 
     @GetMapping(value = "/api/reports/pdf/{id}", produces = MediaType.APPLICATION_PDF_VALUE)
-    public ResponseEntity<InputStreamResource> reportPDF(@PathVariable Long id) throws IOException {
+    public ResponseEntity<InputStreamResource> reportPDF(@PathVariable Long id) throws IOException, WriterException {
         ByteArrayInputStream pdf = PDFGenerator.generateReport(
                 id.toString(), employeeRepository, expenseRepository, reportRepository);
         HttpHeaders headers = new HttpHeaders();
