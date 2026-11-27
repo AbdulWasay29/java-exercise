@@ -1,4 +1,5 @@
 import { Component, signal } from '@angular/core';
+import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { Employee } from '@app/employee/employee';
 import { EmployeeDropdown } from '@app/employee/employee-dropdown/employee-dropdown';
@@ -12,7 +13,7 @@ import { REPORT_DEFAULT } from '@app/constants';
 
 @Component({
   selector: 'app-report-viewer',
-  imports: [MatCardModule, EmployeeDropdown, ReportDropdown, ReportTable],
+  imports: [MatButtonModule, MatCardModule, EmployeeDropdown, ReportDropdown, ReportTable],
   templateUrl: './report-viewer.html',
   styleUrl: './report-viewer.scss'
 })
@@ -42,5 +43,9 @@ export class ReportViewer {
       .map((expenseId: number) => this.employeeExpenses().find((expense) => expense.id === expenseId))
       .filter((expense): expense is Expense => expense !== undefined);
     this.expensesForReport.set(selectedExpenses);
+  }
+
+  viewPDF(): void {
+    window.open(`${this.expenseService.apiURL()}/reports/pdf/${this.report().id}`, '_blank');
   }
 }

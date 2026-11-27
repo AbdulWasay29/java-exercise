@@ -4,6 +4,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.io.ByteArrayInputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 
 import org.junit.jupiter.api.Test;
@@ -13,6 +15,9 @@ import org.springframework.boot.test.context.SpringBootTest;
 import info5153.exercises.server.report.Report;
 import info5153.exercises.server.report.ReportDAO;
 import info5153.exercises.server.report.ReportItem;
+import info5153.exercises.server.report.PDFGenerator;
+import info5153.exercises.server.report.ReportRepository;
+import info5153.exercises.server.employee.EmployeeRepository;
 import info5153.exercises.server.expense.Expense;
 import info5153.exercises.server.expense.ExpenseRepository;
 
@@ -24,6 +29,12 @@ class ServerApplicationTests {
 
 	@Autowired
 	private ExpenseRepository expenseRepository;
+
+	@Autowired
+	private EmployeeRepository employeeRepository;
+
+	@Autowired
+	private ReportRepository reportRepository;
 
 	@Test
 	void contextLoads() {
@@ -56,6 +67,23 @@ class ServerApplicationTests {
 
 		assertEquals(3, employeeExpenses.size());
 		assertTrue(employeeExpenses.stream().allMatch(expense -> expense.getEmployeeId() == 1));
+	}
+
+	@Test
+	void generatesPdfForReport() throws Exception {
+		ReportItem item = new ReportItem();
+		item.setExpenseId(6);
+
+		Report report = new Report();
+		report.setEmployeeId(6);
+		report.setItems(List.of(item));
+		Report created = reportDAO.create(report);
+
+		ByteArrayInputStream pdf = PDFGenerator.generateReport(
+				Long.toString(created.getId()), employeeRepository, expenseRepository, reportRepository);
+		byte[] header = pdf.readNBytes(5);
+
+		assertEquals("%PDF-", new String(header, StandardCharsets.US_ASCII));
 	}
 
 }

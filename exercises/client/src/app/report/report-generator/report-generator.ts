@@ -42,6 +42,7 @@ export class ReportGenerator implements OnInit, OnDestroy {
   readonly employees = signal<Employee[]>([]);
   readonly employeeExpenses = signal<Expense[]>([]);
   readonly reportCreatedMessage = signal('');
+  readonly reportCreatedId = signal<number>(0);
   readonly tableColumns = ['date', 'description', 'amount'];
   readonly reportTable = new MatTableDataSource<Expense>();
   readonly reportForm = new FormGroup({
@@ -77,6 +78,7 @@ export class ReportGenerator implements OnInit, OnDestroy {
     this.reportTable.data = [];
     this.employeeExpenses.set([]);
     this.reportCreatedMessage.set('');
+    this.reportCreatedId.set(0);
     this.expensesRequest?.unsubscribe();
 
     if (employeeId <= 0) {
@@ -122,6 +124,9 @@ export class ReportGenerator implements OnInit, OnDestroy {
       return;
     }
 
+    this.reportCreatedMessage.set('');
+    this.reportCreatedId.set(0);
+
     const report: Report = {
       id: 0,
       employeeId: this.selectedEmployeeId(),
@@ -141,6 +146,7 @@ export class ReportGenerator implements OnInit, OnDestroy {
           return;
         }
 
+        this.reportCreatedId.set(reportId);
         this.reportForm.reset({ employeeId: 0, expenseId: 0 });
         this.reportTable.data = [];
         this.employeeExpenses.set([]);
@@ -150,5 +156,9 @@ export class ReportGenerator implements OnInit, OnDestroy {
       },
       error: (error: Error) => console.error(error)
     });
+  }
+
+  viewPDF(): void {
+    window.open(`${this.reportService.apiURL()}/reports/pdf/${this.reportCreatedId()}`, '_blank');
   }
 }
