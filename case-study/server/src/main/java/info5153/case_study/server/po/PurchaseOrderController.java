@@ -18,6 +18,8 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.google.zxing.WriterException;
+
 @CrossOrigin
 @RestController
 public class PurchaseOrderController {
@@ -49,7 +51,8 @@ public class PurchaseOrderController {
     }
 
     @GetMapping(value = "/api/purchase-orders/pdf/{id}", produces = MediaType.APPLICATION_PDF_VALUE)
-    public ResponseEntity<InputStreamResource> purchaseOrderPDF(@PathVariable Long id) throws IOException {
+    public ResponseEntity<InputStreamResource> purchaseOrderPDF(@PathVariable Long id)
+            throws IOException, WriterException {
         ByteArrayInputStream pdf = PurchaseOrderPDFGenerator.generatePurchaseOrder(
                 id, purchaseOrderRepository, vendorRepository, productRepository);
         HttpHeaders headers = new HttpHeaders();
