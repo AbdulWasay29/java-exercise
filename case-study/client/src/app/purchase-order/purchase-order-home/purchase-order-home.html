@@ -65,11 +65,7 @@
           <td mat-cell *matCellDef="let item">
             {{ item.productId }} - {{ productFor(item.productId)?.name }}
           </td>
-          <td mat-footer-cell *matFooterCellDef>
-            <div>Subtotal</div>
-            <div>Tax (13%)</div>
-            <div><strong>Total</strong></div>
-          </td>
+          <td mat-footer-cell *matFooterCellDef></td>
         </ng-container>
         <ng-container matColumnDef="quantity">
           <th mat-header-cell *matHeaderCellDef>Quantity</th>
@@ -81,18 +77,18 @@
           <td mat-cell *matCellDef="let item" class="currency">
             {{ productFor(item.productId)?.cost | currency }}
           </td>
-          <td mat-footer-cell *matFooterCellDef class="currency">
-            <div>{{ subtotal() | currency }}</div>
-            <div>{{ tax() | currency }}</div>
-            <div><strong>{{ total() | currency }}</strong></div>
-          </td>
+          <td mat-footer-cell *matFooterCellDef class="currency"></td>
         </ng-container>
         <ng-container matColumnDef="lineTotal">
           <th mat-header-cell *matHeaderCellDef>Line Total</th>
           <td mat-cell *matCellDef="let item" class="currency">
             {{ (productFor(item.productId)?.cost ?? 0) * item.quantity | currency }}
           </td>
-          <td mat-footer-cell *matFooterCellDef></td>
+          <td mat-footer-cell *matFooterCellDef class="currency">
+            <div>Subtotal: {{ subtotal() | currency }}</div>
+            <div>Tax (13%): {{ tax() | currency }}</div>
+            <div><strong>Total: {{ total() | currency }}</strong></div>
+          </td>
         </ng-container>
 
         <tr mat-header-row *matHeaderRowDef="tableColumns"></tr>

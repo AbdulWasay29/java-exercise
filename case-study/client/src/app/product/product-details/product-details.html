@@ -41,18 +41,24 @@
       <div style="display: flex">
         <mat-form-field floatLabel="always" style="width: 90%; margin: auto">
           <mat-label>Cost</mat-label>
-          <input matInput type="number" required formControlName="cost" />
+          <input matInput type="number" min="0" step="0.01" required formControlName="cost" />
           @if (productForm.get('cost')?.hasError('required')) {
             <mat-error>Cost is required</mat-error>
+          }
+          @if (productForm.get('cost')?.hasError('min')) {
+            <mat-error>Cost cannot be negative</mat-error>
           }
         </mat-form-field>
       </div>
       <div style="display: flex">
         <mat-form-field floatLabel="always" style="width: 90%; margin: auto">
           <mat-label>MSRP</mat-label>
-          <input matInput type="number" required formControlName="msrp" />
+          <input matInput type="number" min="0" step="0.01" required formControlName="msrp" />
           @if (productForm.get('msrp')?.hasError('required')) {
             <mat-error>MSRP is required</mat-error>
+          }
+          @if (productForm.get('msrp')?.hasError('min')) {
+            <mat-error>MSRP cannot be negative</mat-error>
           }
         </mat-form-field>
       </div>
@@ -64,36 +70,48 @@
       <div style="display: flex">
         <mat-form-field floatLabel="always" style="width: 90%; margin: auto">
           <mat-label>Re-order Point</mat-label>
-          <input matInput type="number" required formControlName="rop" />
+          <input matInput type="number" min="0" step="1" required formControlName="rop" />
           @if (productForm.get('rop')?.hasError('required')) {
             <mat-error>Re-order point is required</mat-error>
+          }
+          @if (productForm.get('rop')?.hasError('min')) {
+            <mat-error>Re-order point cannot be negative</mat-error>
           }
         </mat-form-field>
       </div>
       <div style="display: flex">
         <mat-form-field floatLabel="always" style="width: 90%; margin: auto">
           <mat-label>Economic Order Quantity</mat-label>
-          <input matInput type="number" required formControlName="eoq" />
+          <input matInput type="number" min="0" step="1" required formControlName="eoq" />
           @if (productForm.get('eoq')?.hasError('required')) {
             <mat-error>Economic order quantity is required</mat-error>
+          }
+          @if (productForm.get('eoq')?.hasError('min')) {
+            <mat-error>Economic order quantity cannot be negative</mat-error>
           }
         </mat-form-field>
       </div>
       <div style="display: flex">
         <mat-form-field floatLabel="always" style="width: 90%; margin: auto">
           <mat-label>Quantity on Hand</mat-label>
-          <input matInput type="number" required formControlName="qoh" />
+          <input matInput type="number" min="0" step="1" required formControlName="qoh" />
           @if (productForm.get('qoh')?.hasError('required')) {
             <mat-error>Quantity on hand is required</mat-error>
+          }
+          @if (productForm.get('qoh')?.hasError('min')) {
+            <mat-error>Quantity on hand cannot be negative</mat-error>
           }
         </mat-form-field>
       </div>
       <div style="display: flex">
         <mat-form-field floatLabel="always" style="width: 90%; margin: auto">
           <mat-label>Quantity on Order</mat-label>
-          <input matInput type="number" required formControlName="qoo" />
+          <input matInput type="number" min="0" step="1" required formControlName="qoo" />
           @if (productForm.get('qoo')?.hasError('required')) {
             <mat-error>Quantity on order is required</mat-error>
+          }
+          @if (productForm.get('qoo')?.hasError('min')) {
+            <mat-error>Quantity on order cannot be negative</mat-error>
           }
         </mat-form-field>
       </div>

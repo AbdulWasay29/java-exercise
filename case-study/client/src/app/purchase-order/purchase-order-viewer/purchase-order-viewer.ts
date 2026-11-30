@@ -35,7 +35,7 @@ export class PurchaseOrderViewer implements OnInit {
   readonly purchaseOrders = signal<PurchaseOrder[]>([]);
   readonly products = signal<Product[]>([]);
   readonly selectedOrder = signal<PurchaseOrder | null>(null);
-  readonly tableColumns = ['productId', 'quantity', 'cost'];
+  readonly tableColumns = ['product', 'quantity', 'cost', 'lineTotal'];
   errorMessage = '';
 
   constructor(
@@ -106,7 +106,7 @@ export class PurchaseOrderViewer implements OnInit {
   }
 
   displayDate(date: string): string {
-    return new Date(date.replace('@', 'T')).toLocaleDateString();
+    return new Date(date.replace('@', 'T')).toLocaleString();
   }
 
   orderId(order: PurchaseOrder): number {

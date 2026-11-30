@@ -3,7 +3,7 @@ const orderId = 42;
 const product = {
   id: 'P-01',
   vendorId,
-  name: 'Product 1',
+  name: 'Wireless Keyboard',
   cost: 100,
   msrp: 120,
   rop: 5,
@@ -48,7 +48,7 @@ describe('Purchase Order', () => {
     cy.get('mat-option').contains('Abdul Wasay').click();
     cy.wait('@getProducts');
     cy.get('mat-select[aria-label="Product"]').click();
-    cy.get('mat-option').contains('P-01 - Product 1').click();
+    cy.get('mat-option').contains('P-01 - Wireless Keyboard').click();
     cy.get('input[aria-label="Quantity"]').clear().type('10');
     cy.contains('button', 'Update Purchase Order').click();
     cy.get('table').should('contain.text', 'P-01');
@@ -79,7 +79,10 @@ describe('Purchase Order', () => {
     cy.get('mat-select[aria-label="Purchase Order"]').click();
     cy.get('mat-option').contains(`[#${orderId}]`).click();
     cy.contains(`PO # ${orderId}`).should('be.visible');
-    cy.get('table').should('contain.text', 'P-01').and('contain.text', '2');
+    cy.get('table')
+      .should('contain.text', 'P-01')
+      .and('contain.text', 'Wireless Keyboard')
+      .and('contain.text', '2');
     cy.contains('button', 'View PDF').click();
     cy.get('@openPdf').should(
       'have.been.calledWith',

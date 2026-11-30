@@ -24,7 +24,15 @@ describe('Product - CRUD', () => {
   });
 
   it('reads the product list', () => {
-    cy.get('table').should('contain.text', 'Abdul Wasay Product');
+    cy.get('table').should('contain.text', 'Wireless Keyboard').and('contain.text', 'USB-C Hub');
+  });
+
+  it('loads the selected product when switching between details', () => {
+    cy.contains('tr', 'P-01').click();
+    cy.get('input[formcontrolname="name"]').should('have.value', 'Wireless Keyboard');
+
+    cy.contains('tr', 'P-02').click();
+    cy.get('input[formcontrolname="name"]').should('have.value', 'USB-C Hub');
   });
 
   it('creates a product', () => {

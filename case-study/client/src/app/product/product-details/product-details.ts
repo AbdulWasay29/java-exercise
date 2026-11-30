@@ -1,4 +1,4 @@
-import { Component, input, OnInit, output } from '@angular/core';
+import { Component, input, OnChanges, output, SimpleChanges } from '@angular/core';
 import {
   AbstractControl,
   FormControl,
@@ -33,7 +33,7 @@ import { Vendor } from '@app/vendor/vendor';
   templateUrl: './product-details.html',
   styleUrl: './product-details.scss'
 })
-export class ProductDetails implements OnInit {
+export class ProductDetails implements OnChanges {
   product = input<Product>(PRODUCT_DEFAULT);
   vendors = input<Vendor[]>([]);
   existingProducts = input<Product[]>([]);
@@ -49,26 +49,34 @@ export class ProductDetails implements OnInit {
     }),
     vendorId: new FormControl(0, { nonNullable: true, validators: [Validators.min(1)] }),
     name: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
-    cost: new FormControl<number | null>(null, { validators: [Validators.required] }),
-    msrp: new FormControl<number | null>(null, { validators: [Validators.required] }),
-    rop: new FormControl<number | null>(null, { validators: [Validators.required] }),
-    eoq: new FormControl<number | null>(null, { validators: [Validators.required] }),
-    qoh: new FormControl<number | null>(null, { validators: [Validators.required] }),
-    qoo: new FormControl<number | null>(null, { validators: [Validators.required] })
+    cost: new FormControl<number | null>(null, { validators: [Validators.required, Validators.min(0)] }),
+    msrp: new FormControl<number | null>(null, { validators: [Validators.required, Validators.min(0)] }),
+    rop: new FormControl<number | null>(null, { validators: [Validators.required, Validators.min(0)] }),
+    eoq: new FormControl<number | null>(null, { validators: [Validators.required, Validators.min(0)] }),
+    qoh: new FormControl<number | null>(null, { validators: [Validators.required, Validators.min(0)] }),
+    qoo: new FormControl<number | null>(null, { validators: [Validators.required, Validators.min(0)] })
   });
 
-  ngOnInit(): void {
-    this.productForm.setValue({
-      id: this.product().id,
-      vendorId: this.product().vendorId,
-      name: this.product().name,
-      cost: this.product().id ? this.product().cost : null,
-      msrp: this.product().id ? this.product().msrp : null,
-      rop: this.product().id ? this.product().rop : null,
-      eoq: this.product().id ? this.product().eoq : null,
-      qoh: this.product().id ? this.product().qoh : null,
-      qoo: this.product().id ? this.product().qoo : null
-    });
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes['product'] || changes['isNew']) {
+      this.productForm.setValue({
+        id: this.product().id,
+        vendorId: this.product().vendorId,
+        name: this.product().name,
+        cost: this.product().id ? this.product().cost : null,
+        msrp: this.product().id ? this.product().msrp : null,
+        rop: this.product().id ? this.product().rop : null,
+        eoq: this.product().id ? this.product().eoq : null,
+        qoh: this.product().id ? this.product().qoh : null,
+        qoo: this.product().id ? this.product().qoo : null
+      });
+      this.productForm.markAsPristine();
+      this.productForm.markAsUntouched();
+    }
+
+    if (changes['existingProducts']) {
+      this.productForm.controls.id.updateValueAndValidity({ emitEvent: false });
+    }
   }
 
   save(): void {
